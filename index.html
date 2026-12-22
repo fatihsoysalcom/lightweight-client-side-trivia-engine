@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lightweight Trivia Engine</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 40px auto; padding: 0 20px; }
+        .card { border: 1px solid #ccc; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        button { display: block; width: 100%; padding: 10px; margin: 10px 0; cursor: pointer; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Quick Trivia Drill</h1>
+    
+    <!-- Category Selection: Avoids downloading the entire database upfront -->
+    <div id="category-screen" class="card">
+        <h3>Select a Category</h3>
+        <button onclick="loadCategory('science')">Science (Streamed Chunk)</button>
+        <button onclick="loadCategory('history')">History (Streamed Chunk)</button>
+    </div>
+
+    <!-- Question Screen: Only holds current drill state in memory -->
+    <div id="quiz-screen" class="card hidden">
+        <h3 id="question-text"></h3>
+        <div id="options-container"></div>
+        <p id="progress"></p>
+    </div>
+
+    <script>
+        // Simulated backend chunks (In real architecture, these are fetched on-demand per category)
+        const categoryChunks = {
+            science: [
+                { q: "What is the chemical symbol for gold?", options: ["Au", "Ag", "Pb", "Fe"], answer: 0 },
+                { q: "What planet is known as the Red Planet?", options: ["Venus", "Mars", "Jupiter", "Saturn"], answer: 1 }
+            ],
+            history: [
+                { q: "Who was the first President of the USA?", options: ["Lincoln", "Jefferson", "Washington", "Adams"], answer: 2 },
+                { q: "In what year did World War II end?", options: ["1940", "1945", "1950", "1939"], answer: 1 }
+            ]
+        };
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+
+        function loadCategory(category) {
+            // Zero Data Bloat: We only fetch/load the specific category chunk requested
+            currentQuestions = categoryChunks[category];
+            currentIndex = 0;
+            
+            document.getElementById('category-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentIndex >= currentQuestions.length) {
+                alert('Drill completed!');
+                location.reload();
+                return;
+            }
+
+            const qData = currentQuestions[currentIndex];
+            document.getElementById('question-text').textContent = qData.q;
+            document.getElementById('progress').textContent = `Question ${currentIndex + 1} of ${currentQuestions.length}`;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            qData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.textContent = opt;
+                btn.onclick = () => {
+                    if (index === qData.answer) {
+                        alert('Correct!');
+                    } else {
+                        alert('Wrong!');
+                    }
+                    currentIndex++;
+                    showQuestion();
+                };
+                container.appendChild(btn);
+            });
+        }
+    </script>
+</body>
+</html>
